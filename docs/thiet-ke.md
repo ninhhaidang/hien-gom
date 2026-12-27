@@ -2,7 +2,7 @@
 
 ## Bản chơi thử trên Mac
 
-Bản đầu có 10 màn cho mỗi trò, chia đều cho năm chương. Người chơi có thể chọn bất kỳ màn nào. Bản này dùng chung một cảnh hiên nhà, một bản nhạc và âm thanh sân vườn, với màu bảng thông tin thay đổi theo chương. Hộp gốm được chọn nhấc nhẹ và sáng lên. Màn hình thành tích ghi thời gian tốt nhất và số màn đã hoàn thành.
+Bản đầu có 10 màn cho mỗi trò, chia đều cho năm chương. Người chơi có thể chọn bất kỳ màn nào. Menu chính giữ cảnh hiên nhà, nhạc nền và âm thanh sân vườn. Trong ván, cả hai trò dùng mẫu A (Sứ Nhật) đã chọn từ loạt thử nghiệm trên nhánh cục bộ `prototype/ban-choi` (commit `ed4f879`). Hộp gốm được chọn nhấc nhẹ và sáng lên. Màn hình thành tích ghi thời gian tốt nhất và số màn đã hoàn thành.
 
 ## Trải nghiệm đã thống nhất cho bản đầy đủ
 
@@ -13,7 +13,7 @@ Bản đầu có 10 màn cho mỗi trò, chia đều cho năm chương. Người
 
 ## Nắng & Mưa
 
-Điền mặt trời vàng và giọt nước xanh vào bàn 4×4, 6×6 hoặc 8×8. Mỗi hàng và mỗi cột có số lượng mặt trời và giọt nước bằng nhau. Mọi khối 2×2, kể cả các khối chồng lấn, đều có cả hai loại quân. Các màn đầu chỉ có quân cố định. Về sau, đường nối liền yêu cầu hai quân giống nhau, đường nối đứt yêu cầu hai quân khác nhau.
+Điền mặt trời đỏ son có vân vàng và giọt nước chàm vào bàn 4×4, 6×6 hoặc 8×8. Mỗi hàng và mỗi cột có số lượng mặt trời và giọt nước bằng nhau. Mọi khối 2×2, kể cả các khối chồng lấn, đều có cả hai loại quân. Các màn đầu chỉ có quân cố định. Về sau, đường nối liền yêu cầu hai quân giống nhau, đường nối đứt yêu cầu hai quân khác nhau.
 
 ## Vườn Đèn
 
@@ -27,7 +27,7 @@ Mỗi màn giữ một ván dở, kể cả lịch sử hoàn tác. Game tự l�
 
 ## Bố cục
 
-Ở tỉ lệ 640×480, bàn chiếm 432×432 ở bên trái. Bên phải là tên trò, chương, số màn, kích thước bàn, đồng hồ và các phím điều khiển có thể ẩn. Menu chung có hai hộp gốm tương ứng với hai trò. Bản đầy đủ dự kiến có thêm hiệu ứng hé nắp hộp, phòng trưng bày và chuyển cảnh camera.
+Ở khung 640×480, lưới 407×407 nằm trong khay sứ rộng 425 pixel ở bên trái. Bên phải là tên trò, số màn, kích thước bàn, đồng hồ, tiến độ đặt quân và các phím điều khiển có thể ẩn. Thanh tiến độ đếm quân đã đặt, kể cả quân cố định, và không tính dấu loại trừ. Tên chương nằm ở màn chọn màn. Menu chung có hai hộp gốm tương ứng với hai trò. Bản đầy đủ dự kiến có thêm hiệu ứng hé nắp hộp, phòng trưng bày và chuyển cảnh camera.
 
 ## Điều khiển trong ván
 
@@ -62,10 +62,10 @@ Khi tắt kiểm tra lỗi, nếu người chơi điền đủ quân mà lời g
 
 ## Mỹ thuật và chuyển động
 
-Không gian thư giãn lấy cảm hứng từ thủ công Nhật Bản. Mặt bàn gỗ dưới nắng chiều, quân gốm men tông ấm có cạnh vát và bóng đổ mềm. Góc nhìn gần thẳng từ trên xuống tạo cảm giác 2.5D.
+Không gian thư giãn lấy cảm hứng từ thủ công Nhật Bản. Menu là mặt bàn gỗ dưới nắng chiều. Bàn chơi dùng nền giấy washi có bóng tre, gạch sứ màu ngà và quân men mờ có bóng đổ mềm. Góc nhìn gần thẳng từ trên xuống tạo cảm giác 2.5D.
 
 - Môi trường có nắng dịch chuyển chậm, bụi sáng, bóng lá và phản chiếu nhẹ trên men gốm.
-- Khi chơi, con trỏ phát sáng, quân nhún nhẹ khi đặt, ô sai rung nhẹ nếu bật cảnh báo và sóng sáng chạy qua hàng vừa hoàn thành.
+- Khi chơi, bốn góc màu son đánh dấu ô đang chọn, màu tím chỉ ô gợi ý, quân nhún nhẹ khi đặt, ô sai rung nhẹ nếu bật cảnh báo và sóng sáng chạy qua hàng vừa hoàn thành.
 - Khi thắng, các ô sáng lần lượt, cánh hoa và hạt sáng bay lên rồi chuyển cảnh sang màn tiếp theo.
 
 Mục tiêu là 60 FPS trên máy thật. Có chế độ tiết kiệm pin. Chưa đo hiệu năng trên thiết bị.

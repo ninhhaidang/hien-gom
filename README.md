@@ -19,7 +19,7 @@ Mở ứng dụng `Hiên Gốm.app` trong thư mục `dist` sau khi đóng gói.
 | Esc | Start trong ván | Tạm dừng hoặc quay lại |
 | F | | Toàn màn hình |
 
-Bấm chuột trái hoặc phải trên ô tương ứng với A hoặc B. Bấm lại cùng loại quân để xóa. Dùng các phím điều hướng trong Cài đặt để chọn mục và đổi giá trị.
+Bấm chuột trái hoặc phải trên ô tương ứng với A hoặc B. Bấm lại cùng loại quân để xóa. Cuộn chuột để chuyển giữa các ô trống. Trên biểu tượng mũi tên cong, bấm trái để hoàn tác hoặc bấm phải để làm lại. Dùng các phím điều hướng trong Cài đặt để chọn mục và đổi giá trị.
 
 ## Biên dịch và kiểm thử
 
@@ -44,4 +44,5 @@ Bước CTest chạy các luật, khôi phục bản lưu và chơi hết 20 mà
 - [Thiết kế và phạm vi bản thử](docs/thiet-ke.md)
 - [Thuật ngữ](CONTEXT.md)
 - Phông Nunito và bản tùy biến từ Lora mang tên HienSerif. Xem giấy phép [Nunito](assets/fonts/nunito-OFL.txt) và [Lora](assets/fonts/lora-OFL.txt).
+- Giao diện Sứ Nhật dùng [Be Vietnam Pro](assets/fonts/OFL-BeVietnamPro.txt) và [Newsreader](assets/fonts/OFL-Newsreader.txt).
 - Minh họa được tạo riêng với ImageGen. Nhạc piano, tiếng sân vườn và tiếng gốm được tạo riêng với Sound, chuyển thành WAV mono 32 kHz và làm mờ âm ở hai đầu.

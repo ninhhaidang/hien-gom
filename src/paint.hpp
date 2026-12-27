@@ -18,10 +18,11 @@ struct Box {
 inline SDL_Color color(Color c, int a = 255) {
     return {Uint8(c >> 16), Uint8(c >> 8), Uint8(c), Uint8(a)};
 }
+enum class Face { Menu, Display, Board, Heading };
 struct Paint {
     SDL_Renderer *r;
     fs::path root;
-    SDL_Texture *back, *boxes, *halo;
+    SDL_Texture *back, *boxes, *halo, *washi, *ceramics;
     std::map<int, TTF_Font *> fonts;
     std::unordered_map<string, SDL_Texture *> glyphs;
     SDL_Texture *image(const char *name) {
@@ -43,6 +44,8 @@ struct Paint {
     Paint(SDL_Renderer *renderer, fs::path assets) : r(renderer), root(assets) {
         back = image("art/veranda.png");
         boxes = image("art/boxes.png");
+        washi = image("art/washi.png");
+        ceramics = image("art/ceramics.png");
         halo = SDL_CreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, 128, 128);
         vector<SDL_Color> pixels;
         for (int j = -64; j < 64; j++)
@@ -62,7 +65,7 @@ struct Paint {
         clearText();
         for (auto &e : fonts)
             TTF_CloseFont(e.second);
-        for (auto *t : {back, boxes, halo})
+        for (auto *t : {back, boxes, halo, washi, ceramics})
             SDL_DestroyTexture(t);
     }
     void blit(SDL_Texture *t, Box b, Color c = 0xffffff, int a = 255, SDL_Rect *src = nullptr) {
@@ -122,10 +125,18 @@ struct Paint {
                int align = 0, int a = 255) {
         if (s.empty())
             return;
-        int id = serif ? -px : px;
+        text(serif ? Face::Display : Face::Menu, s, x, y, px, c, max, align, a);
+    }
+    void text(Face face, const string &s, float x, float y, int px, Color c, float max = 630,
+              int align = 0, int a = 255) {
+        if (s.empty())
+            return;
+        constexpr const char *files[] = {"fonts/ui.ttf", "fonts/display.ttf",
+                                         "fonts/BeVietnamPro-Medium.ttf", "fonts/Newsreader-430.ttf"};
+        int id = px * 4 + int(face);
         auto &font = fonts[id];
         if (!font)
-            font = TTF_OpenFont((root / (serif ? "fonts/display.ttf" : "fonts/ui.ttf")).c_str(), px * 2);
+            font = TTF_OpenFont((root / files[int(face)]).c_str(), px * 2);
         if (!font)
             throw std::runtime_error(TTF_GetError());
         auto &tex = glyphs[std::to_string(id) + ":" + s];
@@ -147,47 +158,15 @@ struct Paint {
         box(b.inset(2), 14, 0xeab365);
         box(b.inset(4), 12, face);
     }
-    void token(int type, float x, float y, float s) {
-        glow(x, y + s * .34f, s * 1.26f, s * .51f, 0x351609, 120);
-        if (type == 1) {
-            for (int i = 0; i < 8; i++) {
-                float a = i * pi / 4, u = std::cos(a) * s, v = std::sin(a) * s;
-                line(x + .33f * u, y + .33f * v, x + .47f * u, y + .47f * v, .072f * s, 0xb95417);
-                line(x + .33f * u, y + .33f * v - 1, x + .47f * u, y + .47f * v - 1, .05f * s, 0xffbb30);
-            }
-            oval(x, y + .03f * s, .298f * s, .298f * s, 0x9e4316);
-            oval(x, y, .28f * s, .28f * s, 0xf48919);
-            oval(x, y - .038f * s, .255f * s, .226f * s, 0xffbd22);
-            glow(x - .06f * s, y - .11f * s, .57f * s, .52f * s, 0xffef71, 245);
-            oval(x - .108f * s, y - .15f * s, .075f * s, .04f * s, 0xfff4bc);
-        } else if (type == 2) {
-            auto drop = [&](float d, float h, Color c) {
-                vector<SDL_FPoint> pts{{x, y + h - .48f * d}};
-                for (int i = 0; i <= 24; i++) {
-                    float t = (-.21f + i * 1.42f / 24) * pi;
-                    pts.push_back({x + .33f * d * std::cos(t), y + h + (.1f + .33f * std::sin(t)) * d});
-                }
-                poly(pts, c);
-            };
-            drop(s, 1, 0x174567);
-            drop(.92f * s, 0, 0x167395);
-            drop(.8f * s, -.02f * s, 0x3eb5ca);
-            glow(x - .06f * s, y + .18f * s, .57f * s, .38f * s, 0xa6faff, 210);
-            oval(x - .144f * s, y + .04f * s, .05f * s, .10f * s, 0xe0fcff);
-        } else {
-            glow(x, y, 1.65f * s, 1.65f * s, 0xffdf65, 200);
-            box({x - .07f * s, y + .27f * s, .14f * s, .24f * s}, 2, 0xa92f1c);
-            for (float t : {-.41f, .31f})
-                box({x - .21f * s, y + t * s, .42f * s, .115f * s}, 2, 0x4f241b);
-            oval(x, y, .418f * s, .38f * s, 0x70291b);
-            oval(x, y, .377f * s, .34f * s, 0xd13518);
-            oval(x, y, .25f * s, .337f * s, 0xff7520);
-            oval(x, y, .139f * s, .32f * s, 0xffbe39);
-            glow(x, y, .66f * s, .7f * s, 0xffed8e, 245);
-            for (float t : {-.2f, 0.f, .2f})
-                line(x - .31f * s, y + t * s, x + .31f * s, y + t * s, 1, 0x9a3417, 103);
-            oval(x - .15f * s, y - .166f * s, .086f * s, .052f * s, 0xfff1ad);
-        }
+    void token(int type, float x, float y, float size) {
+        // The atlas has three equal square cells, with different margins around each shape.
+        constexpr float scales[] = {1.22f, 1.11f, 1.19f};
+        float side = size * scales[type - 1];
+        SDL_Rect source{724 * (type - 1), 0, 724, 724};
+        Box tile{x - side / 2, y - side / 2, side, side};
+        glow(x + 1, y + size * .29f, size * 1.47f, size * .86f, 0x4c3118, 76);
+        blit(ceramics, tile.shift(.6f, 2.1f), 0x3b2517, 67, &source);
+        blit(ceramics, tile, 0xffffff, 255, &source);
     }
 };
 } // namespace hg
