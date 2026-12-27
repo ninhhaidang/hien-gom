@@ -1,6 +1,18 @@
 # Hiên Gốm
 
-Bản chơi thử tiếng Việt cho Mac Apple Silicon. Chọn **Nắng & Mưa** để cân bằng hai loại quân hoặc **Vườn Đèn** để đặt đèn theo vùng. Mỗi trò có 10 màn ngoại tuyến, mở sẵn theo năm chương. Nhấn Tab trong ván để xem luật.
+Bản chơi thử tiếng Việt cho Mac Apple Silicon và Batocera trên RG35XX Plus. Chọn **Nắng & Mưa** để cân bằng hai loại quân hoặc **Vườn Đèn** để đặt đèn theo vùng. Mỗi trò có 10 màn ngoại tuyến, mở sẵn theo năm chương. Nhấn Tab trong ván để xem luật.
+
+## Batocera trên RG35XX Plus
+
+Giải nén `dist/HienGom-Batocera-RG35XX-Plus.zip`. Chép cả `Hien Gom.sh` và thư mục `hiengom` vào `SHARE/roms/ports/`. Cập nhật danh sách trò chơi, rồi mở **Ports → Hien Gom**. Xem [cách cài và khắc phục sự cố](tools/batocera/README.txt).
+
+Để tạo gói trên Mac, cần Docker đang chạy và hỗ trợ cả `linux/arm64` lẫn `linux/arm/v7`, Python 3, curl, tar, unzip và ImageMagick 7. Chạy từ thư mục gốc của dự án.
+
+```sh
+python3 tools/package_batocera.py
+```
+
+Quá trình đóng gói tải SDL2_ttf 2.20.2 với mã kiểm tra cố định, biên dịch hai bản Linux ARM, thu nhỏ ảnh cho màn hình 640×480 và chạy kiểm thử trên ZIP đã giải nén. Gói dùng SDL2 của firmware để giao tiếp với màn hình, âm thanh và tay cầm. Hai bản cần glibc từ 2.36 và SDL2 từ 2.0.18. Kiểm thử tự động dùng trình điều khiển hình ảnh và âm thanh giả lập cùng tay cầm SDL ảo. Cần kiểm chứng đầu ra trên thiết bị thật.
 
 ## Chơi trên Mac
 

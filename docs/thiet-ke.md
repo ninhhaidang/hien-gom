@@ -9,7 +9,7 @@ Bản đầu có 10 màn cho mỗi trò, chia đều cho năm chương. Người
 - Mở bộ trò chơi từ một mục trên Batocera của Anbernic RG35XX Plus. Menu chung cho phép chọn một trong hai trò.
 - Dùng tiếng Việt cho giao diện và hướng dẫn.
 - Chơi ngoại tuyến với 500 màn mỗi trò, tổng cộng 1.000 màn có độ khó tăng dần. Mỗi màn có đúng một nghiệm và giải được bằng suy luận, không cần đoán. Xem [quyết định về thư viện màn](adr/0001-thu-vien-man.md).
-- Chưa xác định phiên bản Batocera trên máy đích. Cách đóng gói và khả năng tương thích cần được xác minh.
+- Bản thử Batocera dùng một mục Ports cho cả hai trò. Trình khởi chạy kiểm tra thư viện và chọn ARM64 hoặc ARM 32-bit hard-float. Chưa xác định phiên bản firmware trên máy đích và chưa thử phần cứng thật.
 
 ## Nắng & Mưa
 

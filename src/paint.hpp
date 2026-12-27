@@ -23,6 +23,7 @@ struct Paint {
     SDL_Renderer *r;
     fs::path root;
     SDL_Texture *back, *boxes, *halo, *washi, *ceramics;
+    int boxSize = 0, tokenSize = 0;
     std::map<int, TTF_Font *> fonts;
     std::unordered_map<string, SDL_Texture *> glyphs;
     SDL_Texture *image(const char *name) {
@@ -36,7 +37,8 @@ struct Paint {
             throw std::runtime_error(name);
         auto *tex = SDL_CreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, png.width,
                                       png.height);
-        SDL_UpdateTexture(tex, nullptr, buf.data(), png.width * 4);
+        if (!tex || SDL_UpdateTexture(tex, nullptr, buf.data(), png.width * 4) < 0)
+            throw std::runtime_error(string(name) + ": " + SDL_GetError());
         SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
         png_image_free(&png);
         return tex;
@@ -46,6 +48,8 @@ struct Paint {
         boxes = image("art/boxes.png");
         washi = image("art/washi.png");
         ceramics = image("art/ceramics.png");
+        SDL_QueryTexture(boxes, nullptr, nullptr, nullptr, &boxSize);
+        SDL_QueryTexture(ceramics, nullptr, nullptr, nullptr, &tokenSize);
         halo = SDL_CreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, 128, 128);
         vector<SDL_Color> pixels;
         for (int j = -64; j < 64; j++)
@@ -162,7 +166,7 @@ struct Paint {
         // The atlas has three equal square cells, with different margins around each shape.
         constexpr float scales[] = {1.22f, 1.11f, 1.19f};
         float side = size * scales[type - 1];
-        SDL_Rect source{724 * (type - 1), 0, 724, 724};
+        SDL_Rect source{tokenSize * (type - 1), 0, tokenSize, tokenSize};
         Box tile{x - side / 2, y - side / 2, side, side};
         glow(x + 1, y + size * .29f, size * 1.47f, size * .86f, 0x4c3118, 76);
         blit(ceramics, tile.shift(.6f, 2.1f), 0x3b2517, 67, &source);

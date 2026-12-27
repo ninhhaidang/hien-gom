@@ -1,5 +1,5 @@
 #include "audio.hpp"
-#include "porcelain.hpp"
+#include "handheld.hpp"
 #include <iostream>
 
 namespace hg {
@@ -62,10 +62,11 @@ struct App {
     int pick = 0, id = 0, hintStage = 0, reason = 0, animated = -1, swept = -1;
     double now = 0, changed = -1, moved = -2, noticeEnd = -1;
     string message;
-    bool quit = false, testing = false, saveError = false;
+    bool quit = false, testing = false, saveError = false, handheld = false;
     vector<Hit> hits;
-    App(Paint &p, fs::path path, bool test)
-        : g(p), levels(loadLevels(p.root / "levels.txt")), file(path), testing(test) {
+    App(Paint &p, fs::path path, bool test, bool portable = false)
+        : g(p), levels(loadLevels(p.root / "levels.txt")), file(path), testing(test),
+          handheld(portable) {
         if (!test)
             data.load(file, levels);
         audio.init(g.root / "audio");
@@ -393,7 +394,7 @@ struct App {
             if (on)
                 g.glow(x, 281, 320, 290, 0xffe17b, 167);
             float s = on ? 216 : 204;
-            SDL_Rect src{887 * i, 0, 887, 887};
+            SDL_Rect src{g.boxSize * i, 0, g.boxSize, g.boxSize};
             g.blit(g.boxes, {x - s / 2, 357 - s - bob, s, s}, 0xffffff, 255, &src);
             hits.push_back({{x - 100, 157, 200, 198}, i});
             button({x - 92, 358, 184, 37}, title[i], i, 19, i ? red : tea);
@@ -409,8 +410,8 @@ struct App {
             int k = i + 4 - count;
             button({320 + (i - count * .5f) * (w + 10) + 5, 416, w, 29}, labels[k], k + 2, 14);
         }
-        footer(pad ? "D-pad  Chọn      A  Mở      B  Quay lại"
-                   : "Phím mũi tên để chọn     ·     Enter để mở     ·     Esc để trở về");
+        footer(handheld || pad ? "D-pad  Chọn      A  Mở      B  Quay lại"
+                               : "Phím mũi tên để chọn     ·     Enter để mở     ·     Esc để trở về");
     }
     void flower(float x, float y, float r, Color c) {
         for (int i = 0; i < 5; i++)
@@ -442,7 +443,9 @@ struct App {
                        i % 10, 15);
             }
         }
-        footer("Chọn màn bằng phím hướng     ·     A / Enter  Chơi     ·     B / Esc  Trở về");
+        footer(handheld || pad
+                   ? "D-pad  Chọn màn     ·     A  Chơi     ·     B  Trở về"
+                   : "Chọn màn bằng phím hướng     ·     A / Enter  Chơi     ·     B / Esc  Trở về");
     }
     void settingsPage() {
         g.panel({77, 17, 486, 423});
@@ -459,8 +462,13 @@ struct App {
             string text = k >= Music ? to_string(opt(k) * 10) + "%" : opt(k) ? "Bật" : "Tắt";
             g.label("<   " + text + "   >", 524, b.y + 18, 16, sel ? gold : tea, 108, false, 1);
         }
-        g.label("Trang " + to_string(page + 1) + " / 2    ·    Q / E chuyển trang", 320, 417, 14);
-        footer("Lên / xuống chọn mục     ·     Trái / phải thay đổi     ·     Esc lưu và trở về");
+        g.label("Trang " + to_string(page + 1) +
+                    (handheld || pad ? " / 2    ·    L2 / R2 chuyển trang"
+                                     : " / 2    ·    Q / E chuyển trang"),
+                320, 417, 14);
+        footer(handheld || pad
+                   ? "Lên / xuống chọn mục     ·     Trái / phải thay đổi     ·     B lưu và trở về"
+                   : "Lên / xuống chọn mục     ·     Trái / phải thay đổi     ·     Esc lưu và trở về");
     }
     void stats() {
         g.panel({54, 23, 532, 412});
@@ -480,7 +488,8 @@ struct App {
             }
             g.label(to_string(count) + " / 10 hoàn thành", x, 391, 16, red);
         }
-        footer("Thời gian tốt nhất mỗi màn     ·     A / Enter  Trở về");
+        footer(handheld || pad ? "Thời gian tốt nhất mỗi màn     ·     A  Trở về"
+                               : "Thời gian tốt nhất mỗi màn     ·     A / Enter  Trở về");
     }
     void board(float zoom) {
         auto &l = lvl();
@@ -617,8 +626,8 @@ struct App {
                         "Chấm đồng ở góc đánh dấu quân cố định.",
                         "Nét liền nối hai quân giống nhau, nét đứt nối hai quân khác nhau.",
                         "A đặt mặt trời. B đặt giọt nước. X xóa ô."};
-            rows.push_back(pad ? "L1 / R1 hoàn tác và làm lại. L2 / R2 tìm ô trống."
-                               : "Z / R hoàn tác và làm lại. Q / E tìm ô trống.");
+            rows.push_back(handheld || pad ? "L1 / R1 hoàn tác và làm lại. L2 / R2 tìm ô trống."
+                                           : "Z / R hoàn tác và làm lại. Q / E tìm ô trống.");
             for (int j = 0; j < int(rows.size()); j++)
                 g.text(Face::Board, rows[j], 320, 154 + 33 * j, 15, Porcelain::ink, 486);
             choice({230, 353, 180, 41}, "Đã hiểu", 0);
@@ -797,6 +806,12 @@ Key controller(int b) {
 }
 
 void loop(App &app, SDL_Window *window) {
+    // Some backends enumerate an already connected pad without a hotplug event.
+    for (int i = 0; !app.pad && i < SDL_NumJoysticks(); ++i)
+        if (SDL_IsGameController(i))
+            app.pad = SDL_GameControllerOpen(i);
+    if (app.handheld)
+        SDL_Log("Controller: %s", app.pad ? SDL_GameControllerName(app.pad) : "none");
     auto prev = SDL_GetPerformanceCounter();
     Key held = Nothing;
     double repeat = 0;
@@ -843,7 +858,7 @@ void loop(App &app, SDL_Window *window) {
                 app.mouse(e.motion.x / 2.f, e.motion.y / 2.f, 0);
                 break;
             case SDL_CONTROLLERDEVICEADDED:
-                if (!app.pad && !app.testing)
+                if (!app.pad && !app.testing && SDL_IsGameController(e.cdevice.which))
                     app.pad = SDL_GameControllerOpen(e.cdevice.which);
                 break;
             case SDL_CONTROLLERDEVICEREMOVED:
@@ -906,29 +921,33 @@ void testUI(App &a) {
     auto capture = [&](string name) {
         a.update(.4);
         a.draw();
-        auto *s = SDL_CreateRGBSurfaceWithFormat(0, 1280, 960, 32, SDL_PIXELFORMAT_ARGB8888);
+        int width = a.handheld ? 640 : 1280;
+        auto *s = SDL_CreateRGBSurfaceWithFormat(0, width, width * 3 / 4, 32, SDL_PIXELFORMAT_ARGB8888);
+        check(s != nullptr);
         check(SDL_RenderReadPixels(a.g.r, &s->clip_rect, s->format->format, s->pixels, s->pitch) == 0);
         check(SDL_SaveBMP(s, (name + ".bmp").c_str()) == 0);
         SDL_FreeSurface(s);
         SDL_RenderPresent(a.g.r);
     };
-    // Render the menu object into its own transparent application icon.
-    png_image icon{};
-    icon.version = PNG_IMAGE_VERSION;
-    icon.width = icon.height = 887;
-    icon.format = PNG_FORMAT_RGBA;
-    vector<Uint8> pixels(PNG_IMAGE_SIZE(icon));
-    SDL_Rect src{0, 0, 887, 887};
-    SDL_SetTextureBlendMode(a.g.boxes, SDL_BLENDMODE_NONE);
-    auto *iconTarget =
-        SDL_CreateTexture(a.g.r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, 887, 887);
-    check(iconTarget && SDL_SetRenderTarget(a.g.r, iconTarget) == 0);
-    SDL_RenderCopy(a.g.r, a.g.boxes, &src, nullptr);
-    check(SDL_RenderReadPixels(a.g.r, nullptr, SDL_PIXELFORMAT_RGBA32, pixels.data(), 887 * 4) == 0);
-    check(png_image_write_to_file(&icon, "icon.png", 0, pixels.data(), 0, nullptr));
-    SDL_SetRenderTarget(a.g.r, nullptr);
-    SDL_DestroyTexture(iconTarget);
-    SDL_SetTextureBlendMode(a.g.boxes, SDL_BLENDMODE_BLEND);
+    if (!a.handheld) {
+        // Render the menu object into its own transparent application icon.
+        png_image icon{};
+        icon.version = PNG_IMAGE_VERSION;
+        icon.width = icon.height = 887;
+        icon.format = PNG_FORMAT_RGBA;
+        vector<Uint8> pixels(PNG_IMAGE_SIZE(icon));
+        SDL_Rect src{0, 0, 887, 887};
+        SDL_SetTextureBlendMode(a.g.boxes, SDL_BLENDMODE_NONE);
+        auto *iconTarget =
+            SDL_CreateTexture(a.g.r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, 887, 887);
+        check(iconTarget && SDL_SetRenderTarget(a.g.r, iconTarget) == 0);
+        SDL_RenderCopy(a.g.r, a.g.boxes, &src, nullptr);
+        check(SDL_RenderReadPixels(a.g.r, nullptr, SDL_PIXELFORMAT_RGBA32, pixels.data(), 887 * 4) == 0);
+        check(png_image_write_to_file(&icon, "icon.png", 0, pixels.data(), 0, nullptr));
+        SDL_SetRenderTarget(a.g.r, nullptr);
+        SDL_DestroyTexture(iconTarget);
+        SDL_SetTextureBlendMode(a.g.boxes, SDL_BLENDMODE_BLEND);
+    }
     // The first and last pixels of the visible board and all cell centers
     // should dispatch to their matching tile on every supported grid.
     for (int n = 4; n <= 9; ++n) {
@@ -1053,24 +1072,42 @@ void testUI(App &a) {
 } // namespace hg
 int main(int argc, char **argv) {
     using namespace hg;
-    bool testing = argc > 1 && string(argv[1]) == "--test";
+    const auto hasArg = [&](const string &flag) {
+        return std::find(argv + 1, argv + argc, flag) != argv + argc;
+    };
+    const bool testing = hasArg("--test"), handheld = hasArg("--handheld");
+    if (hasArg("--probe")) {
+        SDL_version v{};
+        SDL_GetVersion(&v);
+        std::cout << "SDL " << int(v.major) << "." << int(v.minor) << "." << int(v.patch) << "\n";
+        return SDL_VERSIONNUM(v.major, v.minor, v.patch) >= SDL_VERSIONNUM(2, 0, 18) ? 0 : 1;
+    }
     try {
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
         SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "1");
+
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER) < 0 || TTF_Init() < 0)
             throw std::runtime_error(SDL_GetError());
         SDL_InitSubSystem(SDL_INIT_AUDIO);
+        if (handheld)
+            SDL_ShowCursor(SDL_DISABLE);
         SDL_Rect bounds{0, 0, 1280, 960};
         SDL_GetDisplayUsableBounds(0, &bounds);
-        int w =
-            testing ? 1280 : std::clamp(std::min(bounds.w - 80, (bounds.h - 100) * 4 / 3), 640, 1280);
-        auto *window = SDL_CreateWindow(
-            "Hiên Gốm", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, w * 3 / 4,
-            testing ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+        int w = handheld  ? 640
+                : testing ? 1280
+                          : std::clamp(std::min(bounds.w - 80, (bounds.h - 100) * 4 / 3), 640, 1280);
+        auto *window =
+            SDL_CreateWindow("Hiên Gốm", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, w * 3 / 4,
+                             testing    ? SDL_WINDOW_HIDDEN
+                             : handheld ? SDL_WINDOW_FULLSCREEN_DESKTOP
+                                        : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
         if (!window)
             throw std::runtime_error(SDL_GetError());
         SDL_SetWindowMinimumSize(window, 640, 480);
-        auto *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+        auto *renderer =
+            SDL_CreateRenderer(window, -1,
+                               handheld && std::getenv("HIENGOM_SOFTWARE") ? SDL_RENDERER_SOFTWARE
+                                                                           : SDL_RENDERER_ACCELERATED);
         if (!renderer)
             renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
         if (!renderer)
@@ -1083,11 +1120,15 @@ int main(int argc, char **argv) {
         char *base = SDL_GetBasePath();
         fs::path assets = fs::path(base ? base : ".") / "assets";
         SDL_free(base);
+        if (handheld && std::getenv("HIENGOM_ASSETS"))
+            assets = std::getenv("HIENGOM_ASSETS");
         if (!fs::exists(assets / "levels.txt"))
             assets = "assets";
         fs::path save;
         if (testing) {
             save = "test-ui.sav";
+        } else if (handheld && std::getenv("HIENGOM_SAVE_DIR")) {
+            save = fs::path(std::getenv("HIENGOM_SAVE_DIR")) / "game.sav";
         } else {
             auto *folder = SDL_GetPrefPath("HienGom", "Demo");
             if (!folder)
@@ -1097,10 +1138,10 @@ int main(int argc, char **argv) {
         }
         {
             Paint paint(renderer, assets);
-            App app(paint, save, testing);
+            App app(paint, save, testing, handheld);
             if (testing)
                 testUI(app);
-            else
+            else if (!handheld || mapHandheld(paint, save.parent_path()))
                 loop(app, window);
         }
         SDL_DestroyRenderer(renderer);
@@ -1109,7 +1150,7 @@ int main(int argc, char **argv) {
         SDL_Quit();
     } catch (const std::exception &ex) {
         std::cerr << ex.what() << "\n";
-        if (!testing)
+        if (!testing && !handheld)
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Hiên Gốm", ex.what(), nullptr);
         return 1;
     }
