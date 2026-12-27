@@ -1,6 +1,6 @@
 # GitHub Issues
 
-Issues and specs live in `ninhhaidang/game`. Run `gh` inside the clone so it can infer the repository from the Git remote.
+Issues and specs live in `ninhhaidang/hien-gom`. Run `gh` inside the clone so it can infer the repository from the Git remote.
 
 ## Common operations
 

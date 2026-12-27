@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Track issues and specs in GitHub Issues for `ninhhaidang/game`. See `docs/agents/issue-tracker.md`.
+Track issues and specs in GitHub Issues for `ninhhaidang/hien-gom`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
